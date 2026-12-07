@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكي اختبار الشبكات | Cisco Networking MCQ Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .ltr-text {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+    }
+    .cli-box {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    html.dark ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    html:not(.dark) ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-lg transition-colors">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">محاكي اختبار الشبكات الشامل</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">جميع أسئلة الملف (58 سؤال) مع الحل والشرح</p>
+        </div>
+      </div>
+
+      <!-- Author & Copyright Badge in Header -->
+      <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500/10 via-cyan-500/10 to-indigo-500/10 dark:from-indigo-500/15 dark:via-cyan-500/15 dark:to-indigo-500/15 border border-indigo-500/30 text-xs sm:text-sm font-bold shadow-sm">
+        <span class="text-cyan-700 dark:text-cyan-300">إعداد الطالب: فراس</span>
+        <span class="text-slate-400 dark:text-slate-600">|</span>
+        <span class="text-indigo-700 dark:text-indigo-300">الحقوق والنسخ: مهندس مصطفى</span>
+      </div>
+
+      <!-- Mode Switcher & Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center">
+          <button id="btn-study-mode" onclick="setMode('study')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow">
+            وضع المراجعة الفورية
+          </button>
+          <button id="btn-exam-mode" onclick="setMode('exam')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            وضع الاختبار التجريبي
+          </button>
+        </div>
+
+        <!-- Timer (Visible in Exam Mode) -->
+        <div id="timer-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono text-sm font-bold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timer-display">60:00</span>
+        </div>
+
+        <!-- Theme Toggle Button (Dark / Light Mode) -->
+        <button id="btn-theme-toggle" onclick="toggleTheme()" title="تبديل المظهر (ليلي / نهاري)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition-all">
+          <!-- Sun icon shown in Dark Mode -->
+          <svg id="icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon shown in Light Mode -->
+          <svg id="icon-moon" class="w-4 h-4 text-indigo-600 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="theme-label">النهاري</span>
+        </button>
+
+        <button onclick="openResetModal()" title="إعادة ضبط التقدم" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-500/15 dark:bg-slate-800 dark:hover:bg-rose-500/20 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Question Area (Left/Main Column - 8 cols on lg) -->
+    <div class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Stats & Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm dark:shadow-none">
+        <!-- Quick Counters -->
+        <div class="flex items-center gap-3 text-xs sm:text-sm">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
+            تم الحل: <strong id="stat-answered" class="text-slate-900 dark:text-white">0</strong> / 58
+          </span>
+          <span id="stat-correct-pill" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+            صحيح: <strong id="stat-correct">0</strong>
+          </span>
+          <span id="stat-wrong-pill" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20 font-semibold">
+            خطأ: <strong id="stat-wrong">0</strong>
+          </span>
+        </div>
+
+        <!-- Filters & Shuffle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-select" onchange="applyFilter(this.value)" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+            <option value="all">عرض الكل (58)</option>
+            <option value="unanswered">غير المحلولة فقط</option>
+            <option value="wrong">الأخطاء فقط</option>
+            <option value="flagged">المحددة للمراجعة ⭐</option>
+          </select>
+
+          <button id="btn-shuffle" onclick="toggleShuffle()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="shuffle-label">ترتيب: 1-58</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Result Summary Banner (Shown after Exam Submission) -->
+      <div id="exam-result-banner" class="hidden bg-gradient-to-r from-indigo-50 via-white to-cyan-50 dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 border border-indigo-300 dark:border-indigo-500/40 rounded-2xl p-5 shadow-md dark:shadow-xl">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <span id="result-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2"></span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white" id="result-title">نتيجة الاختبار التجريبي</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1" id="result-subtitle"></p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-center bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 px-5 py-3 rounded-2xl shadow-sm">
+              <div id="result-percentage" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0%</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">النسبة المئوية</div>
+            </div>
+            <button onclick="filterWrongAfterExam()" class="px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold shadow-lg transition-all">
+              مراجعة الأخطاء
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="question-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-md dark:shadow-xl flex flex-col gap-5">
+        <!-- Card Top Meta -->
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="q-number-badge" class="px-3 py-1 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30 font-bold text-sm">
+              سؤال 1 من 58
+            </span>
+            <span id="q-multi-badge" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold">
+              اختر إجابتين (Choose two)
+            </span>
+          </div>
+
+          <button id="btn-flag" onclick="toggleFlag()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold transition-all">
+            <svg id="flag-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span id="flag-text">تحديد للمراجعة</span>
+          </button>
+        </div>
+
+        <!-- Question Text (LTR English) -->
+        <div class="ltr-text">
+          <h2 id="q-text" class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-relaxed"></h2>
+          <!-- Optional CLI Block for Q10 -->
+          <div id="q-cli-block" class="hidden mt-4 p-4 rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-700 dark:border-slate-800 text-emerald-400 text-xs sm:text-sm cli-box overflow-x-auto leading-relaxed"></div>
+        </div>
+
+        <!-- Options List (LTR English) -->
+        <div id="options-container" class="flex flex-col gap-3 ltr-text">
+          <!-- Options injected by JS -->
+        </div>
+
+        <!-- Multi-select Confirm Button (Only for Q31) -->
+        <div id="multi-submit-wrapper" class="hidden">
+          <button id="btn-confirm-multi" onclick="confirmMultiSelect()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition-all shadow-lg shadow-indigo-600/20">
+            تأكيد الإجابتين
+          </button>
+        </div>
+
+        <!-- Explanation / Hint Box (Arabic RTL) -->
+        <div id="explanation-box" class="hidden rounded-2xl bg-indigo-50/80 dark:bg-slate-950/90 border border-indigo-200 dark:border-indigo-500/30 p-4 sm:p-5 transition-all">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-indigo-800 dark:text-indigo-300 mb-1">الشرح وثغرة الحفظ السريع:</h4>
+              <p id="explanation-text" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 dark:text-white font-bold text-sm flex items-center gap-2 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            السابق
+          </button>
+
+          <button id="btn-show-answer" onclick="revealAnswerInStudy()" class="px-4 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-cyan-700 dark:text-cyan-400 border border-cyan-300 dark:border-cyan-500/30 font-bold text-xs sm:text-sm transition-all">
+            إظهار الحل فوراً
+          </button>
+
+          <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-indigo-600/20">
+            التالي
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="empty-filter-state" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">لا توجد أسئلة مطابقة لهذا الفلتر</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">يمكنك العودة لعرض جميع الأسئلة الـ 58 من القائمة أعلاه.</p>
+        <button onclick="resetFilterToAll()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">
+          عرض جميع الأسئلة
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Question Palette (Right Column - 4 cols on lg) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-md dark:shadow-xl sticky top-20">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-900 dark:text-white text-base">خريطة الأسئلة (1 - 58)</h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">اضغط للانتقال</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 mb-4 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-emerald-500/80 inline-block"></span>
+            <span>إجابة صحيحة</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-rose-500/80 inline-block"></span>
+            <span>إجابة خاطئة</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span>
+            <span>تم التحديد (اختبار)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 inline-block"></span>
+            <span>لم يُحل بعد</span>
+          </div>
+        </div>
+
+        <!-- 1-58 Grid -->
+        <div id="palette-grid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-2 max-h-[360px] overflow-y-auto pr-1">
+          <!-- Buttons 1..58 generated by JS -->
+        </div>
+
+        <!-- Submit Exam Button (Only in Exam Mode before submission) -->
+        <div id="exam-submit-box" class="hidden mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button onclick="openSubmitExamModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all">
+            إنهاء وتسليم الاختبار التجريبي
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Prominent Footer -->
+  <footer class="mt-auto bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 py-4 px-4 transition-colors">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
+        <span class="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400"></span>
+        <span>إعداد الطالب فراس • جميع الحقوق والنسخ محفوظة لـ مهندس مصطفى © 2026</span>
+      </div>
+      <div class="text-slate-500 dark:text-slate-400 text-xs">
+        Cisco Networking MCQ Simulator • 58 Questions
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Confirmation Modal (No native alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">تأكيد الإجراء</h3>
+      <p id="modal-body" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6"></p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold">
+          إلغاء
+        </button>
+        <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">
+          تأكيد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Complete dataset of all 58 questions from 'FINAL MCQS.docx' in exact order (1 to 58)
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "What happens when congestion occurs?",
+        options: [
+          "Packet loss.",
+          "Jitter.",
+          "Code delay",
+          "Serialization delay"
+        ],
+        correct: [0],
+        hint: "عندما يحدث ازدحام (Congestion) وتمتلئ ذاكرة التخزين المؤقت (Buffers)، يضطر الراوتر إلى إسقاط الحزم الزائدة، مما يؤدي مباشرة إلى فقدان الحزم (Packet loss)."
+      },
+      {
+        id: 2,
+        question: "Which malware is non-self-replicating type of malware? It often contains malicious code that is designed to look like something else, such as a legitimate application of file.",
+        options: [
+          "Adware",
+          "Trojan Horse",
+          "Sypware",
+          "Worm"
+        ],
+        correct: [1],
+        hint: "حصان طروادة (Trojan Horse) يتنكر في هيئة برنامج شرعي ولا ينسخ نفسه تلقائياً (عكس الدودة Worm التي تنسخ نفسها)."
+      },
+      {
+        id: 3,
+        question: "Which VPN benefit uses advanced encryption and authentication protocols to protect data from unauthorized access?",
+        options: [
+          "Cost saving",
+          "Security",
+          "Scalability",
+          "Compatibility"
+        ],
+        correct: [1],
+        hint: "استخدام التشفير (Encryption) والمصادقة (Authentication) لحماية البيانات من الوصول غير المصرح به يحقق ميزة الأمان (Security)."
+      },
+      {
+        id: 4,
+        question: "Which of the following APIs would be used exclusively between computing devices within Cisco?",
+        options: [
+          "Open or public API",
+          "Internal or private API",
+          "Partner API",
+          "Secret API"
+        ],
+        correct: [1],
+        hint: "الـ API الذي يُستخدم حصرياً داخل المؤسسة أو الشركة (Within Cisco) يُسمى Internal or private API."
+      },
+      {
+        id: 5,
+        question: "Which queuing algorithm has only a single queue and treats all packets equally?",
+        options: [
+          "FIFO",
+          "LLQ",
+          "CBWFQ",
+          "WFQ"
+        ],
+        correct: [0],
+        hint: "خوارزمية FIFO (الداخل أولاً يخرج أولاً) تمتلك طابوراً واحداً فقط وتعامل جميع الحزم بالتساوي دون أي أولوية."
+      },
+      {
+        id: 6,
+        question: "Which protocol creates a virtual point-to-point connection to tunnel unencrypted traffic between Cisco routers?",
+        options: [
+          "OSPF",
+          "IPsec",
+          "GRE",
+          "IKE"
+        ],
+        correct: [2],
+        hint: "بروتوكول GRE ينشئ نفقاً افتراضياً من نقطة إلى نقطة (Point-to-point tunnel) لنقل البيانات غير المشفرة (Unencrypted traffic)."
+      },
+      {
+        id: 7,
+        question: "A multinational company needs employees to access services from anywhere at any time. Which technology supports this?",
+        options: [
+          "Virtualization",
+          "Cloud services",
+          "Dedicated services",
+          "Cisco ACI"
+        ],
+        correct: [1],
+        hint: "الخدمات السحابية (Cloud services) تتيح للموظفين الوصول إلى الخدمات والبيانات من أي مكان وفي أي وقت عبر الإنترنت."
+      },
+      {
+        id: 8,
+        question: "Installing Windows as a virtual OS on a Mac laptop uses which hypervisor type?",
+        options: [
+          "Type 1",
+          "Virtual Machine",
+          "Type 2",
+          "Bare metal"
+        ],
+        correct: [2],
+        hint: "تثبيت نظام وهمي فوق نظام تشغيل موجود مسبقاً (مثل Mac أو Windows) يستخدم النوع الثاني Type 2 (Hosted Hypervisor)."
+      },
+      {
+        id: 9,
+        question: "Which feature most influences choosing a multilayer switch over a Layer 2 switch?",
+        options: [
+          "Port aggregation",
+          "Power delivery",
+          "Multiple forwarding paths using VLANs",
+          "Ability to build a routing table"
+        ],
+        correct: [3],
+        hint: "الميزة الأساسية التي تميز السويتش متعدد الطبقات (Multilayer Switch) عن سويتش الطبقة الثانية هي قدرته على التوجيه وبناء جدول التوجيه (Routing Table)."
+      },
+      {
+        id: 10,
+        question: "An ACL must deny traffic from subnet 172.23.16.0/20. Which ACE is correct?",
+        cli: "Router1# show access-lists\nstandard IP access list TRAFFIC-CONTROL\n    10 permit 172.23.0.0, wildcard bits 0.0.255.255\n    20 deny any",
+        options: [
+          "5 deny 172.23.16.0 0.0.255.255",
+          "30 deny 172.23.16.0 0.0.15.255",
+          "5 deny 172.23.16.0 0.0.15.255",
+          "15 deny 172.23.16.0 0.0.15.255"
+        ],
+        correct: [2],
+        hint: "قناع /20 يعني 255.255.240.0 وبالتالي الـ Wildcard هو 0.0.15.255. وبما أن السطر 10 يسمح بـ 172.23.0.0/16 بالكامل، يجب وضع جملة المنع برقم تسلسلي أصغر من 10 (رقم 5) ليتم تنفيذها أولاً."
+      },
+      {
+        id: 11,
+        question: "Which approach prevents packet loss due to congestion on an interface?",
+        options: [
+          "Disable queuing mechanisms",
+          "Drop lower-priority packets",
+          "Prevent bursts traffic",
+          "Decrease buffer space"
+        ],
+        correct: [1],
+        hint: "لتجنب فقدان الحزم المهمة عند الازدحام، تقوم آليات QoS بإسقاط الحزم ذات الأولوية المنخفضة (Drop lower-priority packets) لإفساح المجال للحزم الأهم."
+      },
+      {
+        id: 12,
+        question: "What is the function of the MIB element as part of a network management system?",
+        options: [
+          "To store data about a device",
+          "To collect data from SNMP agents",
+          "To change configurations on SNMP agents",
+          "To send and retrieve network management information"
+        ],
+        correct: [0],
+        hint: "قاعدة معلومات الإدارة MIB (Management Information Base) وظيفتها تخزين البيانات والمعلومات الخاصة بالجهاز (To store data about a device)."
+      },
+      {
+        id: 13,
+        question: "A user receives a phone call from a person who claims to represent IT services and then asks that user for confirmation of username and password for auditing purposes. Which security threat does this phone call represent?",
+        options: [
+          "DDoS",
+          "Anonymous keylogging",
+          "Social engineering",
+          "spam"
+        ],
+        correct: [2],
+        hint: "خداع الأشخاص عبر الهاتف أو انتحال شخصية موظف دعم فني للحصول على كلمات المرور يُعد هندسة اجتماعية (Social engineering)."
+      },
+      {
+        id: 14,
+        question: "Which type of hypervisor would most likely be used in a data center?",
+        options: [
+          "Type 1",
+          "Type 2",
+          "Nexus",
+          "Hadoop"
+        ],
+        correct: [0],
+        hint: "في مراكز البيانات (Data Centers) يُستخدم Type 1 (Bare-metal) لأنه يعمل مباشرة على الهاردوير ويعطي أعلى أداء واستقرار."
+      },
+      {
+        id: 15,
+        question: "What is a ping sweep?",
+        options: [
+          "A scanning technique that examines a range of TCP and UDP port numbers on a host to detect listening services.",
+          "A network scanning technique that indicates the live hosts in a range of IP addresses.",
+          "A query and response protocol that identifies information about a domain, including the addresses that are assigned to that domain.",
+          "A software application that enables the capture of all network packets that are sent across a LAN."
+        ],
+        correct: [1],
+        hint: "تقنية Ping Sweep تُرسل طلبات ICMP Ping لنطاق من عناوين IP لاكتشاف الأجهزة النشطة (Live hosts) على الشبكة."
+      },
+      {
+        id: 16,
+        question: "Which queuing algorithm has only a single queue and treats all packets equally?",
+        options: [
+          "LLQ",
+          "WFQ",
+          "FIFO",
+          "CBWFQ"
+        ],
+        correct: [2],
+        hint: "سؤال مكرر للتأكيد: خوارزمية FIFO تستخدم طابوراً واحداً وتعامل كل الحزم بالتساوي."
+      },
+      {
+        id: 17,
+        question: "Why is QoS an important issue in a converged network that combines voice, video, and data communications?",
+        options: [
+          "Data communication must be given the first priority.",
+          "Data communication is sensitive to jitter.",
+          "Legacy equipment is unable to transmit voice and video without QoS.",
+          "Voice and video communications are more sensitive to latency."
+        ],
+        correct: [3],
+        hint: "حركة الصوت والفيديو (Voice and video) حساسة جداً للتأخير (Latency) وتذبذب التأخير (Jitter)، لذا تحتاج أولوية عبر QoS."
+      },
+      {
+        id: 18,
+        question: "Which cloud model provides services for a specific organization or entity?",
+        options: [
+          "A private cloud",
+          "A public cloud",
+          "A hybrid cloud",
+          "A community cloud"
+        ],
+        correct: [0],
+        hint: "السحابة الخاصة (Private cloud) مخصصة لمنظمة أو جهة واحدة محددة فقط."
+      },
+      {
+        id: 19,
+        question: "What is a function of the data plane of a network device?",
+        options: [
+          "Forwarding traffic flows",
+          "Resolving MAC addresses",
+          "Building the routing table",
+          "Sending information to the CPU for processing"
+        ],
+        correct: [0],
+        hint: "مستوى البيانات (Data plane) مسؤول عن تمرير وتوجيه تدفقات البيانات الفعلية (Forwarding traffic flows) بسرعة عبر المنافذ."
+      },
+      {
+        id: 20,
+        question: "What is a definition of a two-tier LAN network design?",
+        options: [
+          "Access and distribution layers collapsed into one tier, and the core layer on a separate tier",
+          "Access, distribution, and core layers collapsed into one tier, with a separate backbone layer",
+          "Access and core layers collapsed into one tier, and the distribution layer on a separate tier",
+          "Distribution and core layers collapsed into one tier, and the access layer on a separate tier"
+        ],
+        correct: [3],
+        hint: "في التصميم ثنائي الطبقات (Two-tier / Collapsed Core)، يتم دمج طبقتي التوزيع والنواة (Distribution and core) في طبقة واحدة، وتبقى طبقة الوصول (Access) منفصلة."
+      },
+      {
+        id: 21,
+        question: "_________ uses encryption algorithms to prevent cybercriminals from reading the packet contents.",
+        options: [
+          "Integrity",
+          "Confidentiality",
+          "Authentication",
+          "Diffie-Hellman"
+        ],
+        correct: [1],
+        hint: "السرية (Confidentiality) تستخدم خوارزميات التشفير لمنع المتطفلين من قراءة محتوى الحزم."
+      },
+      {
+        id: 22,
+        question: "_________ is the variable amount of time it takes for the frame to travel between the source and destination.",
+        options: [
+          "Code Delay",
+          "Queuing Delay",
+          "De-jitter Delay",
+          "Propagation Delay"
+        ],
+        correct: [1],
+        hint: "تأخير الطابور (Queuing Delay) هو زمن متغير (Variable) يعتمد على مدى ازدحام الطوابير في الراوتر."
+      },
+      {
+        id: 23,
+        question: "_________ are a cloud-based applications and services intended for a specific organization or entity, such as the government.",
+        options: [
+          "Public Cloud",
+          "Hybrid Cloud",
+          "Private Cloud",
+          "Community Clouds"
+        ],
+        correct: [2],
+        hint: "الخدمات السحابية الموجهة لمنظمة أو جهة حكومية محددة تُسمى Private Cloud."
+      },
+      {
+        id: 24,
+        question: "Standard ACLs filter at _________.",
+        options: [
+          "Layer 3",
+          "Layer 4",
+          "Layers 3 and 4",
+          "Layers 1 to 7"
+        ],
+        correct: [0],
+        hint: "قوائم التحكم القياسية (Standard ACLs) تفحص عنوان IP المصدر فقط، لذلك تعمل في الطبقة الثالثة (Layer 3)."
+      },
+      {
+        id: 25,
+        question: "A network engineer performs a ping test and receives a value that shows the time it takes for a packet to travel from a source to a destination device and return. Which term describes the value?",
+        options: [
+          "Priority",
+          "Latency",
+          "Jitter",
+          "Bandwidth"
+        ],
+        correct: [1],
+        hint: "الزمن الذي تستغرقه الحزمة للذهاب والعودة (Round-trip time) يُسمى التأخير أو الكمون (Latency)."
+      },
+      {
+        id: 26,
+        question: "Which objective of secure communications is achieved by encrypting data?",
+        options: [
+          "Availability",
+          "Integrity",
+          "Authentication",
+          "Confidentiality"
+        ],
+        correct: [3],
+        hint: "تشفير البيانات (Encrypting data) يحقق هدف السرية (Confidentiality)."
+      },
+      {
+        id: 27,
+        question: "How much traffic is a 48-port gigabit switch capable of switching when operating at full wire speed?",
+        options: [
+          "24Gb/s",
+          "1Gb/s",
+          "44Gb/s",
+          "48Gb/s"
+        ],
+        correct: [3],
+        hint: "سويتش يحتوي على 48 منفذ بسرعة 1 جيجابت لكل منفذ: 48 × 1Gb/s = 48Gb/s."
+      },
+      {
+        id: 28,
+        question: "Which statement describes the physical topology for a LAN?",
+        options: [
+          "It shows the order in which hosts access the network.",
+          "It describes whether the LAN is a broadcast or token-passing network.",
+          "It defines how hosts and network devices connect to the LAN.",
+          "It shows the addressing scheme that is employed in the LAN."
+        ],
+        correct: [2],
+        hint: "الطوبولوجيا الفيزيائية (Physical topology) تصف طريقة توصيل الأجهزة والكابلات فعلياً بالشبكة."
+      },
+      {
+        id: 29,
+        question: "Which objective of secure communications is achieved by encrypting data?",
+        options: [
+          "Confidentiality",
+          "Availability",
+          "Integrity",
+          "Authentication"
+        ],
+        correct: [0],
+        hint: "تشفير البيانات يحقق السرية (Confidentiality)."
+      },
+      {
+        id: 30,
+        question: "Which statement describes a remote access VPN?",
+        options: [
+          "It requires static configuration of the VPN tunnel.",
+          "It requires the host to send TCP/IP traffic through a VPN gateway.",
+          "It is used to connect individual hosts securely to a company network over the Internet.",
+          "It connects entire networks to each other."
+        ],
+        correct: [2],
+        hint: "شبكة Remote Access VPN تُستخدم لربط الأجهزة الفردية (Individual hosts / الموظفين عن بُعد) بشبكة الشركة بأمان عبر الإنترنت."
+      },
+      {
+        id: 31,
+        question: "Which two statements accurately describe an advantage or a disadvantage when deploying NAT for IPv4 in a network? (Choose two.)",
+        multi: true,
+        options: [
+          "NAT adds authentication capability to IPv4.",
+          "NAT introduces problems for some applications that require end-to-end connectivity.",
+          "NAT will impact negatively on switch performance.",
+          "NAT provides a solution to slow down the IPv4 address depletion.",
+          "NAT improves packet handling.",
+          "NAT causes routing tables to include more information."
+        ],
+        correct: [1, 3],
+        hint: "ميزة NAT الأساسية هي إبطاء استنفاد عناوين IPv4 (Slow down IPv4 address depletion)، وعيبه أنه يسبب مشاكل للتطبيقات التي تتطلب اتصالاً مباشراً من طرف لطرف (End-to-end connectivity)."
+      },
+      {
+        id: 32,
+        question: "In QoS models, which type of traffic is commonly provided the most preferential treatment over all other application traffic?",
+        options: [
+          "Web traffic",
+          "Email",
+          "Voice traffic",
+          "File transfers"
+        ],
+        correct: [2],
+        hint: "حركة الصوت (Voice traffic) تُعطى دائماً أعلى أولوية وتفضيل في نماذج QoS."
+      },
+      {
+        id: 33,
+        question: "_________ uses hashing algorithms to ensure that packets have not been altered between source and destination.",
+        options: [
+          "Integrity",
+          "Diffie-Hellman",
+          "Authentication",
+          "Confidentiality"
+        ],
+        correct: [0],
+        hint: "السلامة (Integrity) تستخدم خوارزميات التجزئة (Hashing) للتأكد من عدم تعديل البيانات أثناء النقل."
+      },
+      {
+        id: 34,
+        question: "_________ is the fixed time it takes to encapsulate a packet with all the necessary header information.",
+        options: [
+          "Code delay",
+          "Queuing delay",
+          "Packetization delay",
+          "Propagation delay"
+        ],
+        correct: [2],
+        hint: "تأخير التحزيم (Packetization delay) هو الوقت الثابت اللازم لتغليف البيانات وإضافة الترويسات (Headers)."
+      },
+      {
+        id: 35,
+        question: "_________ are a cloud-based application and service made available to the general population.",
+        options: [
+          "Private Cloud",
+          "Public Cloud",
+          "Hybrid clouds",
+          "Community clouds"
+        ],
+        correct: [1],
+        hint: "السحابة العامة (Public Cloud) متاحة لعامة الناس والجمهور (General population)."
+      },
+      {
+        id: 36,
+        question: "Extended ACLs filter at _________.",
+        options: [
+          "Layer 3",
+          "Layer 4",
+          "Layers 3 and 4",
+          "Layers (1 to 7)"
+        ],
+        correct: [2],
+        hint: "قوائم التحكم الموسعة (Extended ACLs) تفحص عناوين IP (طبقة 3) وأرقام المنافذ TCP/UDP (طبقة 4)، لذا تعمل في Layers 3 and 4."
+      },
+      {
+        id: 37,
+        question: "Which statement is incorrect about GRE?",
+        options: [
+          "Generic Routing Encapsulation (GRE) is a secure, site-to-site VPN tunneling protocol.",
+          "GRE is stateless.",
+          "GRE encapsulation supports any OSI Layer 3 protocol.",
+          "GRE header, together with the tunneling IP header, creates at least 24 bytes"
+        ],
+        correct: [0],
+        hint: "العبارة الخاطئة هي الأولى: بروتوكول GRE بحد ذاته غير آمن (Unencrypted) ولا يوفر تشفيراً إلا إذا تم دمجه مع IPsec."
+      },
+      {
+        id: 38,
+        question: "Which of the following statements is incorrect about standard ACL?",
+        options: [
+          "Standard ACL can be created using either a number or a name.",
+          "Standard ACL are identified by a number from 1 to 99",
+          "Standard ACL should be placed as close to the destination as possible.",
+          "Standard ACLs specify the source and destination addresses"
+        ],
+        correct: [3],
+        hint: "العبارة الخاطئة هي الرابعة: الـ Standard ACL تحدد عنوان المصدر فقط (Source address) ولا تحدد عنوان الوجهة."
+      },
+      {
+        id: 39,
+        question: "_________ queuing, also known as first-come, first-served queuing, involves buffering and forwarding of packets in the order of arrival.",
+        options: [
+          "WFQ",
+          "CBWFQ",
+          "FIFO",
+          "LLQ"
+        ],
+        correct: [2],
+        hint: "الطابور المعروف بـ First-come, first-served (من يصل أولاً يُخدم أولاً) هو FIFO."
+      },
+      {
+        id: 40,
+        question: "Which of the following type of OSPF router matches the following definition? “This is a router that has all of its interfaces in the same area.”",
+        options: [
+          "Internal router",
+          "Backbone router",
+          "Autonomous System Boundary Router",
+          "Area border router"
+        ],
+        correct: [0],
+        hint: "الراوتر الذي تقع جميع منافذه في نفس المنطقة (Same area) يُسمى راوتر داخلي (Internal router)."
+      },
+      {
+        id: 41,
+        question: "Which objective of secure communications is achieved by encrypting data?",
+        options: [
+          "Authentication",
+          "Encryption",
+          "Integrity",
+          "Confidentiality"
+        ],
+        correct: [3],
+        hint: "تشفير البيانات يحقق السرية (Confidentiality)."
+      },
+      {
+        id: 42,
+        question: "What address translation is performed by static NAT?",
+        options: [
+          "An inside local address is translated to a specified outside global address.",
+          "An inside local address is translated to a specified outside local address.",
+          "An outside local address is translated to a specified outside global address.",
+          "An inside local address is translated to a specified inside global address."
+        ],
+        correct: [3],
+        hint: "في Static NAT يتم ترجمة العنوان الداخلي المحلي (Inside local) إلى عنوان داخلي عالمي محدد (Inside global) بشكل ثابت واحد لواحد."
+      },
+      {
+        id: 43,
+        question: "A company is expanding its business to other countries. All branch offices must remain connected to corporate headquarters at all times. Which network technology is required to support this scenario?",
+        options: [
+          "WLAN",
+          "WAN",
+          "MAN",
+          "LAN"
+        ],
+        correct: [1],
+        hint: "ربط الفروع في دول ومدن متباعدة بالمقر الرئيسي يتطلب شبكة واسعة النطاق (WAN)."
+      },
+      {
+        id: 44,
+        question: "A network engineer performs a ping test and receives a value that shows the time it takes for a packet to travel from a source to a destination device and return. Which term describes the value?",
+        options: [
+          "Latency",
+          "Priority",
+          "Bandwidth",
+          "Jitter"
+        ],
+        correct: [0],
+        hint: "زمن ذهاب وعودة الحزمة في اختبار Ping يُسمى Latency."
+      },
+      {
+        id: 45,
+        question: "Which malware denies access to the infected computer system and demands payment before the restriction is removed?",
+        options: [
+          "Virus",
+          "Spyware",
+          "Rootkit",
+          "Ransomware"
+        ],
+        correct: [3],
+        hint: "البرمجية الخبيثة التي تمنع الوصول للنظام وتشفر الملفات وتطلب فدية مالية (Payment) هي فيروس الفدية (Ransomware)."
+      },
+      {
+        id: 46,
+        question: "Which cloud model represents two or more clouds where each part remains a distinctive object, but both are connected using a single architecture?",
+        options: [
+          "public cloud",
+          "Private cloud",
+          "Hybrid cloud",
+          "Community cloud"
+        ],
+        correct: [2],
+        hint: "دمج سحابتين أو أكثر (مثل سحابة خاصة وعامة) مع بقاء كل منهما مستقلة في بنيتها يُسمى السحابة الهجينة (Hybrid cloud)."
+      },
+      {
+        id: 47,
+        question: "Which network layer provides direct, switched network connectivity to the user?",
+        options: [
+          "Core",
+          "Distribution",
+          "Access",
+          "None of the above"
+        ],
+        correct: [2],
+        hint: "طبقة الوصول (Access layer) هي الطبقة التي توفر الاتصال المباشر للمستخدمين النهائيين بالشبكة."
+      },
+      {
+        id: 48,
+        question: "Which QoS model requires no special QoS mechanisms?",
+        options: [
+          "best effort",
+          "Integrated services",
+          "Differential services",
+          "Exponential services"
+        ],
+        correct: [0],
+        hint: "نموذج أفضل جهد (Best effort) هو الوضع الافتراضي للشبكة ولا يتطلب أي إعدادات أو آليات QoS خاصة."
+      },
+      {
+        id: 49,
+        question: "Which cloud model represents two or more clouds where each part remains a distinctive object, but both are connected using a single architecture?",
+        options: [
+          "Public cloud",
+          "Private cloud",
+          "Hybrid cloud",
+          "Community cloud"
+        ],
+        correct: [2],
+        hint: "السحابة الهجينة (Hybrid cloud) تربط بين نموذجين سحابيين أو أكثر."
+      },
+      {
+        id: 50,
+        question: "What technology separates the OS from the hardware.",
+        options: [
+          "Web application",
+          "Virtualization",
+          "Dedicated servers",
+          "Firmware"
+        ],
+        correct: [1],
+        hint: "التقنية التي تفصل نظام التشغيل (OS) عن العتاد المادي (Hardware) هي المحاكاة الافتراضية (Virtualization)."
+      },
+      {
+        id: 51,
+        question: "What happens when congestion occurs?",
+        options: [
+          "Packet loss",
+          "Jitter",
+          "Code delay",
+          "Serialization"
+        ],
+        correct: [0],
+        hint: "عند حدوث الازدحام (Congestion) يحدث فقدان للحزم (Packet loss)."
+      },
+      {
+        id: 52,
+        question: "Which encryption method uses the same key to encrypt and decrypt data?",
+        options: [
+          "Triple DES",
+          "Symmetric",
+          "Asymmetric",
+          "Block Cipher"
+        ],
+        correct: [1],
+        hint: "التشفير المتماثل (Symmetric) يستخدم نفس المفتاح (Same key) للتشفير وفك التشفير."
+      },
+      {
+        id: 53,
+        question: "_________ is used to perform network reconnaissance and scanning attacks.",
+        options: [
+          "ICMP echo request and echo reply",
+          "ICMP unreachable",
+          "ICMP mask reply",
+          "ICMP router discovery"
+        ],
+        correct: [0],
+        hint: "يستغل المهاجمون رسائل ICMP echo request and echo reply (أوامر Ping) لاستطلاع الشبكة واكتشاف الأجهزة النشطة."
+      },
+      {
+        id: 54,
+        question: "What is the recommended technology to use over a public WAN infrastructure when a branch office is connected to the corporate site?",
+        options: [
+          "ISDN",
+          "ATM",
+          "Municipality Wi-Fi",
+          "VPN"
+        ],
+        correct: [3],
+        hint: "لربط فرع بالمقر الرئيسي بأمان عبر بنية WAN عامة (مثل الإنترنت)، التقنية الموصى بها هي VPN."
+      },
+      {
+        id: 55,
+        question: "Which type of traffic does Cisco recommend be placed in the strict priority queue (PQ) when low latency queuing (LLQ) is being used?",
+        options: [
+          "Video",
+          "Data",
+          "Voice",
+          "Management"
+        ],
+        correct: [2],
+        hint: "توصي سيسكو بوضع حركة الصوت (Voice) في طابور الأولوية الصارمة (Strict Priority Queue) عند استخدام LLQ."
+      },
+      {
+        id: 56,
+        question: "Which protocol or service can be configured to send unsolicited messages to alert the network administrator about a network event such as extremely high CPU utilization on a router?",
+        options: [
+          "NTP",
+          "NetFlow",
+          "Syslog",
+          "SNMP"
+        ],
+        correct: [2],
+        hint: "بروتوكول Syslog يُستخدم لإرسال رسائل تنبيه غير مطلوبة (Unsolicited messages / Logs) إلى خادم السجلات لإبلاغ المسؤول بأحداث النظام مثل ارتفاع استهلاك المعالج."
+      },
+      {
+        id: 57,
+        question: "What information can be gathered about a neighbor device from the show cdp neighbors detail command that cannot be found with the show cdp neighbors command?",
+        options: [
+          "The capability of the router",
+          "The IP address of the neighbor",
+          "The hostname of the neighbor",
+          "The platform that is used by the neighbor"
+        ],
+        correct: [1],
+        hint: "الأمر show cdp neighbors detail يكشف عنوان IP الخاص بالجهاز المجاور (The IP address of the neighbor)، بينما الأمر المختصر لا يعرضه."
+      },
+      {
+        id: 58,
+        question: "Which component in a traditional infrastructure device provides Layer 2 and Layer 3 functions to create data paths within a network?",
+        options: [
+          "Data plane",
+          "Control plane",
+          "Adjacency table",
+          "Forwarding information base"
+        ],
+        correct: [1],
+        hint: "مستوى التحكم (Control plane) هو المسؤول عن وظائف الطبقة الثانية والثالثة لبناء جداول التوجيه ومسارات البيانات في الشبكة."
+      }
+    ];
+
+    // Application State
+    let state = {
+      mode: 'study', // 'study' | 'exam'
+      theme: 'dark', // 'dark' | 'light'
+      currentIndex: 0, // index in filteredOrder
+      order: QUESTIONS.map((_, idx) => idx),
+      filteredOrder: QUESTIONS.map((_, idx) => idx),
+      filter: 'all', // 'all' | 'unanswered' | 'wrong' | 'flagged'
+      shuffled: false,
+      answers: {}, // { [qId]: { selected: number[], submitted: boolean } }
+      flagged: {}, // { [qId]: boolean }
+      examSubmitted: false,
+      timerSeconds: 60 * 60,
+      timerInterval: null
+    };
+
+    // Theme Management (Dark / Light Mode)
+    function applyTheme(themeName) {
+      state.theme = themeName;
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('icon-sun');
+      const moonIcon = document.getElementById('icon-moon');
+      const themeLabel = document.getElementById('theme-label');
+
+      if (themeName === 'dark') {
+        htmlEl.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        themeLabel.textContent = 'النهاري';
+      } else {
+        htmlEl.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        themeLabel.textContent = 'الليلي';
+      }
+      try {
+        localStorage.setItem('cisco_mcq_theme', themeName);
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+    }
+
+    // Load saved progress and theme from localStorage if available
+    function loadProgress() {
+      try {
+        const savedTheme = localStorage.getItem('cisco_mcq_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          applyTheme(savedTheme);
+        } else {
+          applyTheme('dark');
+        }
+
+        const saved = localStorage.getItem('cisco_mcq_simulator_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.answers = parsed.answers || {};
+          state.flagged = parsed.flagged || {};
+        }
+      } catch (e) {
+        console.warn('Could not load saved progress', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('cisco_mcq_simulator_v1', JSON.stringify({
+          answers: state.answers,
+          flagged: state.flagged
+        }));
+      } catch (e) {
+        console.warn('Could not save progress', e);
+      }
+    }
+
+    // Check if a question's submitted answer is correct
+    function isQuestionCorrect(q) {
+      const ans = state.answers[q.id];
+      if (!ans || !ans.submitted || !ans.selected || ans.selected.length === 0) return null;
+      if (ans.selected.length !== q.correct.length) return false;
+      const sortedSel = [...ans.selected].sort((a, b) => a - b);
+      const sortedCor = [...q.correct].sort((a, b) => a - b);
+      return sortedSel.every((val, i) => val === sortedCor[i]);
+    }
+
+    // Update top stats
+    function updateStats() {
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const ans = state.answers[q.id];
+        if (ans && ans.submitted) {
+          answeredCount++;
+          const res = isQuestionCorrect(q);
+          if (res === true) correctCount++;
+          else if (res === false) wrongCount++;
+        }
+      });
+
+      document.getElementById('stat-answered').textContent = answeredCount;
+      document.getElementById('stat-correct').textContent = correctCount;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+
+      const showGrades = (state.mode === 'study') || state.examSubmitted;
+      document.getElementById('stat-correct-pill').style.display = showGrades ? 'inline-block' : 'none';
+      document.getElementById('stat-wrong-pill').style.display = showGrades ? 'inline-block' : 'none';
+    }
+
+    // Render 1..58 Question Palette
+    function renderPalette() {
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = '';
+
+      state.order.forEach((qIdx, orderPos) => {
+        const q = QUESTIONS[qIdx];
+        const ans = state.answers[q.id];
+        const isFlagged = !!state.flagged[q.id];
+        const activeQIdx = state.filteredOrder[state.currentIndex];
+        const isCurrent = (qIdx === activeQIdx);
+
+        let bgClass = 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+        if (state.mode === 'study' || state.examSubmitted) {
+          const correctness = isQuestionCorrect(q);
+          if (correctness === true) {
+            bgClass = 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50';
+          } else if (correctness === false) {
+            bgClass = 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/50';
+          }
+        } else {
+          // Exam mode in progress
+          if (ans && ans.selected && ans.selected.length > 0) {
+            bgClass = 'bg-indigo-600/20 dark:bg-indigo-600/30 text-indigo-800 dark:text-indigo-200 border-indigo-500';
+          }
+        }
+
+        const ringClass = isCurrent ? 'ring-2 ring-cyan-500 dark:ring-cyan-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 font-extrabold scale-105' : '';
+
+        const btn = document.createElement('button');
+        btn.className = `relative h-9 rounded-lg border text-xs font-bold transition-all flex items-center justify-center ${bgClass} ${ringClass}`;
+        btn.textContent = q.id;
+        btn.onclick = () => jumpToQuestion(qIdx);
+
+        if (isFlagged) {
+          const dot = document.createElement('span');
+          dot.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white dark:border-slate-900';
+          btn.appendChild(dot);
+        }
+
+        grid.appendChild(btn);
+      });
+    }
+
+    // Jump to specific question index in QUESTIONS
+    function jumpToQuestion(qIdx) {
+      let posInFiltered = state.filteredOrder.indexOf(qIdx);
+      if (posInFiltered === -1) {
+        // Reset filter to 'all' if user clicked a question outside current filter
+        state.filter = 'all';
+        document.getElementById('filter-select').value = 'all';
+        state.filteredOrder = [...state.order];
+        posInFiltered = state.filteredOrder.indexOf(qIdx);
+      }
+      state.currentIndex = posInFiltered;
+      renderCurrentQuestion();
+    }
+
+    // Render active question card
+    function renderCurrentQuestion() {
+      updateStats();
+      renderPalette();
+
+      const card = document.getElementById('question-card');
+      const emptyState = document.getElementById('empty-filter-state');
+
+      if (state.filteredOrder.length === 0) {
+        card.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      if (state.currentIndex >= state.filteredOrder.length) {
+        state.currentIndex = 0;
+      }
+
+      const qIdx = state.filteredOrder[state.currentIndex];
+      const q = QUESTIONS[qIdx];
+      const ans = state.answers[q.id] || { selected: [], submitted: false };
+
+      // Badges
+      document.getElementById('q-number-badge').textContent = `سؤال ${q.id} من 58`;
+      const multiBadge = document.getElementById('q-multi-badge');
+      if (q.multi) {
+        multiBadge.classList.remove('hidden');
+      } else {
+        multiBadge.classList.add('hidden');
+      }
+
+      // Flag button state
+      const isFlagged = !!state.flagged[q.id];
+      const flagBtn = document.getElementById('btn-flag');
+      const flagIcon = document.getElementById('flag-icon');
+      const flagText = document.getElementById('flag-text');
+      if (isFlagged) {
+        flagBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-bold transition-all';
+        flagIcon.setAttribute('fill', 'currentColor');
+        flagText.textContent = 'محدد للمراجعة';
+      } else {
+        flagBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold transition-all';
+        flagIcon.setAttribute('fill', 'none');
+        flagText.textContent = 'تحديد للمراجعة';
+      }
+
+      // Question text & CLI block
+      document.getElementById('q-text').textContent = `${q.id}. ${q.question}`;
+      const cliBlock = document.getElementById('q-cli-block');
+      if (q.cli) {
+        cliBlock.classList.remove('hidden');
+        cliBlock.innerText = q.cli;
+      } else {
+        cliBlock.classList.add('hidden');
+      }
+
+      // Render options
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      const showEvaluation = (state.mode === 'study' && ans.submitted) || state.examSubmitted;
+
+      q.options.forEach((optText, optIdx) => {
+        const isSelected = ans.selected.includes(optIdx);
+        const isCorrectOpt = q.correct.includes(optIdx);
+
+        let containerStyle = 'bg-slate-50/80 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200';
+        let letterStyle = 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+        let statusIcon = '';
+
+        if (showEvaluation) {
+          if (isCorrectOpt) {
+            containerStyle = 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-950 dark:text-emerald-100 shadow-sm shadow-emerald-500/10';
+            letterStyle = 'bg-emerald-500 text-white dark:text-slate-950 border-emerald-400 font-extrabold';
+            statusIcon = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+          } else if (isSelected && !isCorrectOpt) {
+            containerStyle = 'bg-rose-50 dark:bg-rose-500/15 border-rose-500 text-rose-950 dark:text-rose-100';
+            letterStyle = 'bg-rose-500 text-white border-rose-400 font-extrabold';
+            statusIcon = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          } else {
+            containerStyle = 'bg-slate-50/40 dark:bg-slate-950/40 border-slate-200/70 dark:border-slate-800/70 text-slate-400 opacity-75';
+          }
+        } else if (isSelected) {
+          containerStyle = 'bg-indigo-50 dark:bg-indigo-600/20 border-indigo-500 text-indigo-950 dark:text-white';
+          letterStyle = 'bg-indigo-600 dark:bg-indigo-500 text-white border-indigo-500 dark:border-indigo-400 font-bold';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full p-3.5 sm:p-4 rounded-xl border text-left flex items-center justify-between gap-3 transition-all ${containerStyle}`;
+        btn.onclick = () => handleOptionClick(q, optIdx);
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg border text-xs flex items-center justify-center shrink-0 ${letterStyle}">
+              ${letters[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base leading-snug">${optText}</span>
+          </div>
+          ${statusIcon}
+        `;
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Multi-select confirm button visibility
+      const multiWrapper = document.getElementById('multi-submit-wrapper');
+      if (q.multi && state.mode === 'study' && !ans.submitted) {
+        multiWrapper.classList.remove('hidden');
+        const confirmBtn = document.getElementById('btn-confirm-multi');
+        confirmBtn.disabled = ans.selected.length !== 2;
+        confirmBtn.className = ans.selected.length === 2
+          ? 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition-all shadow-lg shadow-indigo-600/20'
+          : 'w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed font-bold text-sm';
+      } else {
+        multiWrapper.classList.add('hidden');
+      }
+
+      // Explanation box visibility
+      const expBox = document.getElementById('explanation-box');
+      if (showEvaluation) {
+        expBox.classList.remove('hidden');
+        document.getElementById('explanation-text').textContent = q.hint;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // "Show Answer Immediately" button visibility
+      const showAnsBtn = document.getElementById('btn-show-answer');
+      if (state.mode === 'study' && !ans.submitted) {
+        showAnsBtn.classList.remove('hidden');
+      } else {
+        showAnsBtn.classList.add('hidden');
+      }
+
+      // Prev/Next disabled states
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      document.getElementById('btn-next').disabled = state.currentIndex >= state.filteredOrder.length - 1;
+    }
+
+    // Handle option selection
+    function handleOptionClick(q, optIdx) {
+      if (state.mode === 'exam' && state.examSubmitted) return;
+
+      const current = state.answers[q.id] || { selected: [], submitted: false };
+
+      if (q.multi) {
+        // Toggle up to 2 selections
+        if (state.mode === 'study' && current.submitted) {
+          // Allow re-trying in study mode if clicked again
+          current.selected = [optIdx];
+          current.submitted = false;
+        } else {
+          if (current.selected.includes(optIdx)) {
+            current.selected = current.selected.filter(i => i !== optIdx);
+          } else {
+            if (current.selected.length < 2) {
+              current.selected = [...current.selected, optIdx];
+            } else {
+              current.selected = [current.selected[1], optIdx];
+            }
+          }
+          if (state.mode === 'exam') {
+            current.submitted = current.selected.length > 0;
+          }
+        }
+      } else {
+        // Single-choice question
+        current.selected = [optIdx];
+        current.submitted = true;
+      }
+
+      state.answers[q.id] = current;
+      saveProgress();
+      renderCurrentQuestion();
+    }
+
+    function confirmMultiSelect() {
+      const qIdx = state.filteredOrder[state.currentIndex];
+      const q = QUESTIONS[qIdx];
+      const current = state.answers[q.id];
+      if (current && current.selected.length === 2) {
+        current.submitted = true;
+        saveProgress();
+        renderCurrentQuestion();
+      }
+    }
+
+    function revealAnswerInStudy() {
+      const qIdx = state.filteredOrder[state.currentIndex];
+      const q = QUESTIONS[qIdx];
+      state.answers[q.id] = {
+        selected: [...q.correct],
+        submitted: true
+      };
+      saveProgress();
+      renderCurrentQuestion();
+    }
+
+    function toggleFlag() {
+      const qIdx = state.filteredOrder[state.currentIndex];
+      const q = QUESTIONS[qIdx];
+      state.flagged[q.id] = !state.flagged[q.id];
+      saveProgress();
+      renderCurrentQuestion();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.filteredOrder.length - 1) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+      }
+    }
+
+    // Filtering
+    function applyFilter(filterVal) {
+      state.filter = filterVal;
+      state.filteredOrder = state.order.filter(qIdx => {
+        const q = QUESTIONS[qIdx];
+        const ans = state.answers[q.id];
+        if (filterVal === 'unanswered') {
+          return !ans || !ans.submitted;
+        }
+        if (filterVal === 'wrong') {
+          return isQuestionCorrect(q) === false;
+        }
+        if (filterVal === 'flagged') {
+          return !!state.flagged[q.id];
+        }
+        return true;
+      });
+      state.currentIndex = 0;
+      renderCurrentQuestion();
+    }
+
+    function resetFilterToAll() {
+      document.getElementById('filter-select').value = 'all';
+      applyFilter('all');
+    }
+
+    function filterWrongAfterExam() {
+      document.getElementById('filter-select').value = 'wrong';
+      applyFilter('wrong');
+    }
+
+    // Shuffle toggle
+    function toggleShuffle() {
+      state.shuffled = !state.shuffled;
+      const label = document.getElementById('shuffle-label');
+      if (state.shuffled) {
+        label.textContent = 'ترتيب: عشوائي';
+        const arr = QUESTIONS.map((_, i) => i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.order = arr;
+      } else {
+        label.textContent = 'ترتيب: 1-58';
+        state.order = QUESTIONS.map((_, i) => i);
+      }
+      applyFilter(state.filter);
+    }
+
+    // Mode Switching
+    function setMode(newMode) {
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+
+      const studyBtn = document.getElementById('btn-study-mode');
+      const examBtn = document.getElementById('btn-exam-mode');
+      const timerBadge = document.getElementById('timer-badge');
+      const examSubmitBox = document.getElementById('exam-submit-box');
+      const resultBanner = document.getElementById('exam-result-banner');
+
+      if (newMode === 'study') {
+        studyBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow';
+        examBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        timerBadge.classList.add('hidden');
+        timerBadge.classList.remove('flex');
+        examSubmitBox.classList.add('hidden');
+        resultBanner.classList.add('hidden');
+        stopTimer();
+      } else {
+        // Start fresh Exam simulation
+        examBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow';
+        studyBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        state.answers = {};
+        state.examSubmitted = false;
+        state.currentIndex = 0;
+        resetFilterToAll();
+        timerBadge.classList.remove('hidden');
+        timerBadge.classList.add('flex');
+        examSubmitBox.classList.remove('hidden');
+        resultBanner.classList.add('hidden');
+        startTimer();
+      }
+
+      renderCurrentQuestion();
+    }
+
+    // Timer Logic
+    function startTimer() {
+      stopTimer();
+      state.timerSeconds = 60 * 60;
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds--;
+        updateTimerDisplay();
+        if (state.timerSeconds <= 0) {
+          stopTimer();
+          finalizeExam();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(state.timerSeconds / 60);
+      const secs = state.timerSeconds % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Submit Exam
+    function openSubmitExamModal() {
+      const answered = Object.values(state.answers).filter(a => a && a.submitted).length;
+      const unanswered = QUESTIONS.length - answered;
+      const msg = unanswered > 0
+        ? `لقد قمت بالإجابة على ${answered} سؤال من أصل 58، ويتبقى ${unanswered} سؤال بدون إجابة. هل أنت متأكد من تسليم الاختبار الآن؟`
+        : `رائع! لقد أجبت على جميع الأسئلة الـ 58. هل تريد تسليم الاختبار وعرض النتيجة النهائية؟`;
+
+      showModal('تسليم الاختبار التجريبي', msg, () => {
+        finalizeExam();
+      });
+    }
+
+    function finalizeExam() {
+      stopTimer();
+      state.examSubmitted = true;
+      document.getElementById('exam-submit-box').classList.add('hidden');
+
+      let correctCount = 0;
+      QUESTIONS.forEach(q => {
+        if (isQuestionCorrect(q) === true) correctCount++;
+      });
+
+      const percentage = Math.round((correctCount / QUESTIONS.length) * 100);
+      const passed = percentage >= 75;
+
+      const banner = document.getElementById('exam-result-banner');
+      const badge = document.getElementById('result-badge');
+      const subtitle = document.getElementById('result-subtitle');
+      const pctEl = document.getElementById('result-percentage');
+
+      banner.classList.remove('hidden');
+      pctEl.textContent = `${percentage}%`;
+
+      if (passed) {
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badge.textContent = 'ناجح بامتياز (PASSED)';
+        pctEl.className = 'text-3xl font-extrabold text-emerald-400';
+      } else {
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        badge.textContent = 'يحتاج مراجعة إضافية (NEEDS REVIEW)';
+        pctEl.className = 'text-3xl font-extrabold text-rose-400';
+      }
+
+      subtitle.textContent = `أجبت بشكل صحيح على ${correctCount} سؤال من أصل 58 سؤال. يمكنك الآن تصفح الأسئلة لرؤية الشرح لكل سؤال.`;
+      renderCurrentQuestion();
+    }
+
+    // Reset Progress Modal
+    function openResetModal() {
+      showModal(
+        'إعادة ضبط التقدم',
+        'هل تريد مسح جميع إجاباتك وعلامات المراجعة والبدء من جديد من السؤال رقم 1؟',
+        () => {
+          state.answers = {};
+          state.flagged = {};
+          state.examSubmitted = false;
+          state.currentIndex = 0;
+          localStorage.removeItem('cisco_mcq_simulator_v1');
+          document.getElementById('exam-result-banner').classList.add('hidden');
+          if (state.mode === 'exam') {
+            document.getElementById('exam-submit-box').classList.remove('hidden');
+            startTimer();
+          }
+          resetFilterToAll();
+        }
+      );
+    }
+
+    // Modal Helpers
+    let modalCallback = null;
+    function showModal(title, body, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      modalCallback = onConfirm;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      modalCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').onclick = () => {
+      if (modalCallback) modalCallback();
+      closeModal();
+    };
+
+    // Keyboard shortcuts (Left/Right arrows)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') nextQuestion();
+      if (e.key === 'ArrowRight') prevQuestion();
+    });
+
+    // Initialize App
+    window.onload = () => {
+      loadProgress();
+      renderCurrentQuestion();
+    };
+  </script>
+</body>
+</html>
